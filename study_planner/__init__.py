@@ -42,7 +42,7 @@ def read_plan(form):
 
 
 @planner.route("", methods=["GET", "POST"], strict_slashes=False)
-def schedule():
+def schedule(static_site=False):
     courses, days, minutes = EXAMPLE, 5, 45
     error = ""
     rows = courses
@@ -65,8 +65,7 @@ def schedule():
         "weekwise.html", courses=rows, days=days, minutes=minutes,
         schedule=list(zip(DAYS, week)), error=error, total=total,
         hours=total * minutes // 60, remainder=total * minutes % 60,
-        example=request.method == "GET"
+        example=request.method == "GET", static_site=static_site
     ), 400 if error else 200)
     response.headers["Cache-Control"] = "no-store"
     return response
-

@@ -3,18 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Balance study sessions across the week and print your own timetable.">
   <title>Weekwise · Study planner</title>
+  {% if static_site %}
+  <link rel="stylesheet" href="./weekwise.css">
+  <script defer src="./weekwise.js"></script>
+  <script defer src="./schedule.js"></script>
+  {% else %}
   <link rel="stylesheet" href="{{ url_for('planner.static', filename='weekwise.css') }}">
   <script defer src="{{ url_for('planner.static', filename='weekwise.js') }}"></script>
+  {% endif %}
 </head>
 <body>
 <header>
   <div class="bar">
-    <a class="brand" href="{{ url_for('planner.schedule') }}" aria-label="Weekwise home">
+    <a class="brand" href="{{ './' if static_site else url_for('planner.schedule') }}" aria-label="Weekwise home">
       <span class="books" aria-hidden="true"><i></i><i></i><i></i></span>Weekwise
     </a>
     <nav aria-label="Plan controls">
-      <a href="{{ url_for('planner.schedule') }}">Reset example</a>
+      <a href="{{ './' if static_site else url_for('planner.schedule') }}">Reset example</a>
       <button class="minor" id="print" type="button" {% if error %}disabled{% endif %}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM16 11h2"/></svg>Print plan
       </button>
@@ -29,7 +36,8 @@
   <div class="grid">
     <section class="formbox" aria-labelledby="edit-title">
       <h2 id="edit-title">Your subjects</h2>
-      <form action="{{ url_for('planner.schedule') }}#week" method="post">
+      <form {% if static_site %}action="#week"{% else %}action="{{ url_for('planner.schedule') }}#week" method="post"{% endif %}>
+        {% if static_site %}<noscript>Enable JavaScript to customize this timetable.</noscript>{% endif %}
         {% if error %}<p role="alert">{{ error }}</p>{% endif %}
         <div class="line labels" aria-hidden="true"><span>Subject</span><span>Sessions</span></div>
         <div id="courses">
@@ -58,7 +66,7 @@
             </select>
           </label>
         </div>
-        <button class="submit">Build my week <span aria-hidden="true">→</span></button>
+        <button class="submit" {% if static_site %}disabled{% endif %}>Build my week <span aria-hidden="true">→</span></button>
         <p class="note">Up to 6 subjects and 10 sessions per subject.</p>
       </form>
     </section>
@@ -96,7 +104,7 @@
       </div>
     </section>
   </div>
-  <footer>Weekwise <span>·</span> Plans are calculated on request. Print a copy to keep your schedule.</footer>
+  <footer>Weekwise <span>·</span> {% if static_site %}Your plan stays in this browser.{% else %}Plans are calculated on request.{% endif %} Print a copy to keep your schedule.</footer>
 </main>
 </body>
 </html>
