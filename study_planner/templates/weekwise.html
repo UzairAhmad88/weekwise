@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Weekwise · Study planner</title>
+  <link rel="stylesheet" href="{{ url_for('planner.static', filename='weekwise.css') }}">
+  <script defer src="{{ url_for('planner.static', filename='weekwise.js') }}"></script>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="brand" href="{{ url_for('planner.schedule') }}" aria-label="Weekwise home">
+      <span class="books" aria-hidden="true"><i></i><i></i><i></i></span>Weekwise
+    </a>
+    <nav aria-label="Plan controls">
+      <a href="{{ url_for('planner.schedule') }}">Reset example</a>
+      <button class="minor" id="print" type="button" {% if error %}disabled{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM16 11h2"/></svg>Print plan
+      </button>
+    </nav>
+  </div>
+</header>
+<main>
+  <div class="intro">
+    <h1>Weekly study planner</h1>
+    <p>Set your subjects and session counts. Weekwise spreads the work across your week.</p>
+  </div>
+  <div class="grid">
+    <section class="formbox" aria-labelledby="edit-title">
+      <h2 id="edit-title">Your subjects</h2>
+      <form action="{{ url_for('planner.schedule') }}#week" method="post">
+        {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+        <div class="line labels" aria-hidden="true"><span>Subject</span><span>Sessions</span></div>
+        <div id="courses">
+        {% for name, n in courses %}
+          <div class="line subject">
+            <div class="field"><i aria-hidden="true"></i><input name="subject" value="{{ name }}" placeholder="Subject name" aria-label="Subject {{ loop.index }}" required maxlength="40"></div>
+            <input name="sessions" aria-label="Sessions for subject {{ loop.index }}" type="number" min="1" max="10" required value="{{ n }}">
+            <button type="button" class="remove" aria-label="Remove subject {{ loop.index }}">×</button>
+          </div>
+        {% endfor %}
+        </div>
+        <button type="button" id="add">+ Add subject</button>
+        <div class="settings">
+          <label>Study days
+            <select name="days">
+              {% for d, label in [(5, 'Mon – Fri'), (6, 'Mon – Sat'), (7, 'Mon – Sun')] %}
+              <option value="{{ d }}" {% if days == d %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label>Session length
+            <select name="minutes">
+              {% for m in [25, 45, 60] %}
+              <option value="{{ m }}" {% if minutes == m %}selected{% endif %}>{{ m }} minutes</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+        <button class="submit">Build my week <span aria-hidden="true">→</span></button>
+        <p class="note">Up to 6 subjects and 10 sessions per subject.</p>
+      </form>
+    </section>
+    <section id="week" class="board" aria-labelledby="week-title">
+      <div class="top">
+        <div>
+          <h2 id="week-title">{% if error %}Check your plan{% elif example %}Example week{% else %}Your week{% endif %}</h2>
+          {% if not error %}<p>{{ total }} session{{ '' if total == 1 else 's' }} <span>·</span> {% if hours %}{{ hours }}h {% endif %}{% if remainder %}{{ remainder }}m {% endif %}total <span>·</span> {{ minutes }} min each</p>{% endif %}
+        </div>
+        <svg class="notebook" aria-hidden="true" viewBox="0 0 138 92">
+          <g transform="rotate(10 77 47)">
+            <rect x="41" y="13" width="64" height="75" rx="6" fill="#9ac7ae"/>
+            <rect x="39" y="9" width="62" height="74" rx="6" fill="#fff7db"/>
+            <path stroke="#608bb2" stroke-width="2" d="M51 32h36M51 42h36M51 52h36M51 62h21"/>
+            <path d="M49 6v10m11-10v10M71 6v10M82 6v10M93 6v10" stroke="#f2b055" stroke-width="4" stroke-linecap="round"/>
+          </g>
+          <g transform="rotate(31 100 54)"><path fill="#ef9c68" d="M96 26h9v49l-5 10-4-10z"/><path fill="#ffcf65" d="M96 33h9v39h-9z"/><path fill="#183755" d="M98 80h4l-2 5z"/></g>
+          <path fill="#ffcf65" d="M20 15l3 10 9 3-9 3-3 10-3-10-9-3 9-3zM119 6l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+          <circle cx="19" cy="65" r="4" fill="#e89989"/>
+        </svg>
+      </div>
+      {% if error %}<p class="attention">Correct the highlighted message and build your week again.</p>{% endif %}
+      <div class="days">
+      {% for day, items in schedule %}
+        <div class="day">
+          <h3>{{ day }}</h3>
+          <div class="slots">
+            {% for idx, name in items %}
+            <span class="slot c{{ idx }}">{{ name }}</span>
+            {% else %}<span class="off">Rest day</span>{% endfor %}
+          </div>
+          <span class="duration">{{ items|length * minutes }} min</span>
+        </div>
+      {% endfor %}
+      </div>
+    </section>
+  </div>
+  <footer>Weekwise <span>·</span> Plans are calculated on request. Print a copy to keep your schedule.</footer>
+</main>
+</body>
+</html>
